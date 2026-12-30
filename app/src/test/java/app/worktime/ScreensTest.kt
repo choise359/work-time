@@ -1,0 +1,72 @@
+package app.worktime
+
+import android.Manifest
+import android.app.Activity
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+
+/** Запускает экраны и сохраняет их картинки в build/screens. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w412dp-h892dp-420dpi")
+class ScreensTest {
+    private val app: Application get() = RuntimeEnvironment.getApplication()
+
+    private fun shot(a: Activity, name: String) {
+        val v = a.window.decorView
+        val dm = a.resources.displayMetrics
+        v.measure(
+            View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY),
+        )
+        v.layout(0, 0, dm.widthPixels, dm.heightPixels)
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(b))
+        val f = File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
+        f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun firstRun() {
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.setupCard).visibility)
+        shot(a, "1_first_run")
+    }
+
+    @Test fun filledWeekAndSettings() {
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        Prefs(app).setPoint(43.238, 76.945)
+        Prefs(app).wifi = "Office"
+        val zone = ZoneId.systemDefault()
+        val monday = WorkLogic.monday(LocalDate.now()).minusWeeks(1)
+        val store = Store.get(app)
+        fun add(d: Long, type: EventType, h: Int, m: Int) =
+            assertTrue(store.add(Event(type, monday.plusDays(d).atTime(h, m).atZone(zone).toInstant().toEpochMilli())))
+        val i = EventType.ENTER; val o = EventType.EXIT
+        add(0, i, 8, 0); add(0, o, 12, 0); add(0, i, 13, 0); add(0, o, 17, 0)
+        add(1, i, 7, 56); add(1, o, 17, 4)
+        add(2, i, 8, 5); add(2, o, 12, 10); add(2, i, 14, 10); add(2, o, 17, 30)
+        add(3, i, 8, 2)
+        add(4, i, 8, 1); add(4, o, 16, 40)
+        store.setEdit(monday.plusDays(4), DayEdit(end = LocalTime.of(17, 0)))
+
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        a.findViewById<View>(R.id.btnPrev).performClick()
+        shot(a, "2_week")
+        shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "3_settings")
+    }
+}

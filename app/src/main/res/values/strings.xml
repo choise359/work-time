@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Рабочее время</string>
+    <string name="settings">Настройки</string>
+    <string name="back">Назад</string>
+    <string name="close">Закрыть</string>
+    <string name="save">Сохранить</string>
+    <string-array name="days"><item>ПН</item><item>ВТ</item><item>СР</item><item>ЧТ</item><item>ПТ</item></string-array>
+
+    <string name="today">Сегодня</string>
+    <string name="today_none">пока не на работе</string>
+    <string name="today_in">на работе с %1$s</string>
+    <string name="today_out">не на работе с %1$s</string>
+    <string name="week">За неделю</string>
+    <string name="week_days">с ПН по ПТ</string>
+    <string name="until_now">%1$s – сейчас</string>
+    <string name="edited">%1$s · вручную</string>
+    <string name="set_end">указать конец</string>
+    <string name="legend_work">На работе</string>
+    <string name="legend_away">Обед и отсутствие</string>
+    <string name="prev_week">Прошлая неделя</string>
+    <string name="next_week">Следующая неделя</string>
+    <string name="edit_start">Начало: %1$s</string>
+    <string name="edit_end">Конец: %1$s</string>
+    <string name="edit_reset">Убрать ручную правку</string>
+    <string name="edit_wrong">Конец должен быть позже начала</string>
+
+    <string name="setup_go">Продолжить</string>
+    <string name="step1_title">Разрешите геолокацию</string>
+    <string name="step1_note">По ней приложение узнаёт, что вы на работе. Выберите точное местоположение и «При использовании приложения».</string>
+    <string name="step2_title">Разрешите «Всегда»</string>
+    <string name="step2_note">Откроются настройки Android: выберите «Разрешить в любом режиме». Иначе приход не отметится, пока экран выключен.</string>
+    <string name="step3_title">Укажите место работы</string>
+    <string name="step3_note">Одной кнопкой, когда будете на работе, или по координатам прямо сейчас.</string>
+    <string name="step4_title">Геолокация выключена</string>
+    <string name="step4_note">Пока она выключена, приход и уход не отмечаются. Wi‑Fi без неё тоже не поможет: Android скрывает имя сети.</string>
+
+    <string name="place">Место работы</string>
+    <string name="point_set">Точка задана</string>
+    <string name="point_none">Точка не задана</string>
+    <string name="point_none_note">Без неё время не считается</string>
+    <string name="point_saved">Место работы сохранено</string>
+    <string name="radius">Радиус</string>
+    <string name="meters">%1$d м</string>
+    <string name="here">Я сейчас на работе</string>
+    <string name="searching">Определяю место…</string>
+    <string name="coords">Ввести координаты</string>
+    <string name="coords_title">Координаты работы</string>
+    <string name="coords_note">В Google Картах нажмите и удерживайте палец на здании: координаты появятся в строке поиска. Скопируйте их сюда.</string>
+    <string name="coords_wrong">Не получилось разобрать. Пример: 43.23800, 76.94500</string>
+    <string name="need_permission">Сначала разрешите геолокацию на главном экране</string>
+    <string name="need_location">Включите геолокацию на телефоне</string>
+    <string name="not_found">Не удалось определить место. Подойдите к окну и повторите</string>
+    <string name="not_accurate">Слишком неточно. Подойдите к окну и повторите</string>
+
+    <string name="wifi">Wi‑Fi на работе</string>
+    <string name="wifi_none">не задан</string>
+    <string name="wifi_title">Wi‑Fi на работе</string>
+    <string name="wifi_ask">Вы подключены к «%1$s». Пока телефон в этой сети, приложение считает, что вы на работе, даже если геолокация ошибается.</string>
+    <string name="wifi_use">Это рабочая сеть</string>
+    <string name="wifi_forget">Забыть</string>
+    <string name="wifi_not_connected">Подключитесь к рабочему Wi‑Fi и откройте этот пункт снова. Геолокация должна быть включена.</string>
+
+    <string name="lunch">Обед</string>
+    <string name="lunch_length">Длительность</string>
+    <string name="deduct">Вычитать обед</string>
+    <string name="deduct_off">Сейчас 08:00–17:00 это 9 часов</string>
+    <string name="deduct_on">Обед не входит в рабочее время</string>
+
+    <string name="other">Прочее</string>
+    <string name="notify">Уведомлять</string>
+    <string name="notify_note">«Приход 08:02», «Уход 17:00»</string>
+    <string name="notify_channel">Приход и уход</string>
+    <string name="notify_in">Приход %1$s</string>
+    <string name="notify_out">Уход %1$s</string>
+    <string name="log">Журнал</string>
+    <string name="log_empty">Пока пусто</string>
+    <string name="log_in">вход</string>
+    <string name="log_out">выход</string>
+</resources>
