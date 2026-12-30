@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
 
+# Две сборки сразу мешают друг другу публиковать релиз: идёт только последняя
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -24,6 +29,7 @@ jobs:
           ./gradlew --no-daemon testDebugUnitTest assembleRelease
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/WorkTime.apk
+          (cd app/build/screens && zip -q ../../../out/screens.zip *.png)
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,4 +46,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/WorkTime.apk --title "Рабочее время" --notes "Сборка ${{ github.run_number }}" --target "$GITHUB_SHA"
+          gh release create latest out/WorkTime.apk out/screens.zip --title "Рабочее время" --notes "Сборка ${{ github.run_number }}" --target "$GITHUB_SHA"
