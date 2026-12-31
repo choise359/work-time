@@ -41,6 +41,15 @@ class ScreensTest {
         f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun shotView(v: View, name: String) {
+        val w = (340 * v.resources.displayMetrics.density).toInt()
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(3000, View.MeasureSpec.AT_MOST))
+        v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(b))
+        File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun firstRun() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.setupCard).visibility)
@@ -81,5 +90,25 @@ class ScreensTest {
         a.findViewById<View>(R.id.btnPrev).performClick()
         shot(a, "2_week")
         shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "3_settings")
+
+        a.findViewById<android.view.ViewGroup>(R.id.rows).getChildAt(4).performClick()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        assertEquals("17:00", dialog.findViewById<android.widget.TextView>(R.id.editEnd).text.toString())
+        shotView(dialog.window!!.decorView, "5_edit")
+        dialog.dismiss()
+
+        val journal = Robolectric.buildActivity(JournalActivity::class.java).setup().get()
+        shot(journal, "6_journal")
+        val all = store.recent(200)
+        assertEquals(12, all.size)
+        store.setTime(all.first().id, all.first().time + 60_000)
+        assertEquals(all.first().time + 60_000, store.last()!!.time)
+        store.delete(all.first().id)
+        assertEquals(11, store.recent(200).size)
+        store.clear(monday, monday.plusDays(1), zone)
+        assertEquals(7, store.recent(200).size)
+        assertEquals(1, store.edits().size)
+        store.clear(monday, monday.plusDays(7), zone)
+        assertTrue(store.recent(200).isEmpty() && store.edits().isEmpty())
     }
 }

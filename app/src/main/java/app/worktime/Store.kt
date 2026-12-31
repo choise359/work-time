@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 /** Журнал событий и ручные правки. Всё лежит только на телефоне. */
 class Store private constructor(context: Context) : SQLiteOpenHelper(context, "worktime.db", null, 1) {
@@ -24,10 +25,35 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "w
         val last = last()
         if (last == null && e.type == EventType.EXIT) return false
         if (last != null && last.type == e.type && (e.type == EventType.EXIT || e.time - last.time < WorkLogic.MAX_SHIFT)) return false
+        insert(e)
+        return true
+    }
+
+    /** Запись как есть, без проверки на повтор: для ручного добавления. */
+    fun insert(e: Event) {
         writableDatabase.insertOrThrow("event", null, ContentValues().apply {
             put("type", e.type.name); put("time", e.time)
         })
-        return true
+    }
+
+    fun setTime(id: Long, time: Long) {
+        writableDatabase.update("event", ContentValues().apply { put("time", time) }, "id = $id", null)
+    }
+
+    fun delete(id: Long) { writableDatabase.delete("event", "id = $id", null) }
+
+    /** Удаляет записи и ручные правки за дни от from (включительно) до until (не включая). */
+    fun clear(from: LocalDate, until: LocalDate, zone: ZoneId) {
+        fun ms(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("event", "time >= ${ms(from)} AND time < ${ms(until)}", null)
+            db.delete("edit", "day >= ? AND day < ?", arrayOf(from.toString(), until.toString()))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun last(): Event? = query("ORDER BY time DESC, id DESC LIMIT 1").firstOrNull()
@@ -37,8 +63,8 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "w
     fun between(from: Long, to: Long): List<Event> = query("WHERE time >= $from AND time < $to ORDER BY time, id")
 
     private fun query(tail: String): List<Event> =
-        readableDatabase.rawQuery("SELECT type, time FROM event $tail", null).use { c ->
-            buildList { while (c.moveToNext()) add(Event(EventType.valueOf(c.getString(0)), c.getLong(1))) }
+        readableDatabase.rawQuery("SELECT type, time, id FROM event $tail", null).use { c ->
+            buildList { while (c.moveToNext()) add(Event(EventType.valueOf(c.getString(0)), c.getLong(1), c.getLong(2))) }
         }
 
     fun edits(): Map<LocalDate, DayEdit> =

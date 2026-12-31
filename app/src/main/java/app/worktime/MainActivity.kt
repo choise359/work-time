@@ -13,6 +13,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import java.time.Instant
@@ -112,7 +113,7 @@ class MainActivity : Activity() {
                 d.ongoing -> getString(R.string.until_now, clock(d.start))
                 else -> "${clock(d.start)} – ${clock(d.end!!)}"
             }
-            row.findViewById<TextView>(R.id.rowTime).text = if (d.edited) getString(R.string.edited, time) else time
+            row.findViewById<TextView>(R.id.rowTime).text = time
             row.findViewById<TextView>(R.id.rowSum).apply {
                 text = when {
                     d.start == null -> ""
@@ -126,6 +127,12 @@ class MainActivity : Activity() {
                 d.gaps.map { part(it.start) to part(it.end) },
             )
             row.isEnabled = !d.date.isAfter(today)
+            row.findViewById<ImageView>(R.id.rowEdit).apply {
+                visibility = if (row.isEnabled) View.VISIBLE else View.INVISIBLE
+                // Синий карандаш: время указано вручную
+                setColorFilter(getColor(if (d.edited) R.color.accent else R.color.muted))
+                contentDescription = getString(if (d.edited) R.string.edited else R.string.edit)
+            }
             row.setOnClickListener { editDay(d, edits[d.date]) }
         }
     }
@@ -140,39 +147,44 @@ class MainActivity : Activity() {
     // ---------- Ручная правка дня ----------
 
     private fun editDay(d: DayResult, edit: DayEdit?) {
-        val start = d.start?.let(::clock) ?: "–"
-        val end = if (d.end != null && !d.ongoing) clock(d.end) else "–"
-        val items = mutableListOf(getString(R.string.edit_start, start), getString(R.string.edit_end, end))
-        if (d.edited) items += getString(R.string.edit_reset)
-        AlertDialog.Builder(this)
-            .setTitle(d.date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", ru)).replaceFirstChar { it.uppercase(ru) })
-            .setItems(items.toTypedArray()) { _, which ->
-                when (which) {
-                    0 -> pick(d.start, 8) { save(d, DayEdit(it, edit?.end)) }
-                    1 -> pick(d.end, 17) { save(d, DayEdit(edit?.start, it)) }
-                    else -> { Store.get(this).setEdit(d.date, null); render() }
-                }
-            }
-            .setNegativeButton(R.string.close, null)
-            .show()
-    }
-
-    private fun pick(current: Long?, hour: Int, ok: (LocalTime) -> Unit) {
-        val t = current?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() } ?: LocalTime.of(hour, 0)
-        TimePickerDialog(this, { _, h, m -> ok(LocalTime.of(h, m)) }, t.hour, t.minute, true).show()
-    }
-
-    private fun save(d: DayResult, edit: DayEdit) {
+        val view = layoutInflater.inflate(R.layout.edit_day, null)
+        // Храним только то, что человек изменил сам: остальное продолжает считаться по геолокации
+        var start = edit?.start
+        var end = edit?.end
         fun local(ms: Long?) = ms?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() }
-        val s = edit.start ?: local(d.start)
-        val e = edit.end ?: if (d.ongoing) null else local(d.end)
-        if (s != null && e != null && !e.isAfter(s)) {
-            Toast.makeText(this, R.string.edit_wrong, Toast.LENGTH_LONG).show()
-            return
+        fun shownStart() = start ?: local(d.start)
+        fun shownEnd() = end ?: if (d.ongoing) null else local(d.end)
+        fun show() {
+            view.findViewById<TextView>(R.id.editStart).text = shownStart()?.format(hhmm) ?: "–:–"
+            view.findViewById<TextView>(R.id.editEnd).text =
+                shownEnd()?.format(hhmm) ?: if (d.ongoing) getString(R.string.now) else "–:–"
         }
-        Store.get(this).setEdit(d.date, edit)
-        render()
+        view.findViewById<View>(R.id.boxStart).setOnClickListener { pick(shownStart() ?: LocalTime.of(8, 0)) { start = it; show() } }
+        view.findViewById<View>(R.id.boxEnd).setOnClickListener { pick(shownEnd() ?: LocalTime.of(17, 0)) { end = it; show() } }
+        show()
+        val builder = AlertDialog.Builder(this)
+            .setTitle(d.date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", ru)).replaceFirstChar { it.uppercase(ru) })
+            .setView(view)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+        if (d.edited) builder.setNeutralButton(R.string.edit_reset) { _, _ -> Store.get(this).setEdit(d.date, null); render() }
+        val dialog = builder.show()
+        // Свой обработчик, чтобы окно не закрывалось при ошибке
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val s = shownStart()
+            val e = shownEnd()
+            val error = when {
+                s == null && e != null -> R.string.edit_need_start
+                s != null && e != null && !e.isAfter(s) -> R.string.edit_wrong
+                else -> null
+            }
+            if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+            else { Store.get(this).setEdit(d.date, DayEdit(start, end)); dialog.dismiss(); render() }
+        }
     }
+
+    private fun pick(t: LocalTime, ok: (LocalTime) -> Unit) =
+        TimePickerDialog(this, { _, h, m -> ok(LocalTime.of(h, m)) }, t.hour, t.minute, true).show()
 
     // ---------- Первая настройка: по одному шагу за раз ----------
 

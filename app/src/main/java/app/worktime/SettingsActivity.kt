@@ -16,9 +16,6 @@ import android.widget.Toast
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class SettingsActivity : Activity() {
@@ -35,7 +32,7 @@ class SettingsActivity : Activity() {
         findViewById<View>(R.id.btnCoords).setOnClickListener { enterCoordinates() }
         findViewById<View>(R.id.rowWifi).setOnClickListener { chooseWifi() }
         findViewById<View>(R.id.rowLunch).setOnClickListener { chooseLunch() }
-        findViewById<View>(R.id.rowLog).setOnClickListener { showLog() }
+        findViewById<View>(R.id.rowLog).setOnClickListener { startActivity(Intent(this, JournalActivity::class.java)) }
 
         findViewById<SeekBar>(R.id.seekRadius).apply {
             max = 40 // 100..500 м с шагом 10
@@ -153,19 +150,6 @@ class SettingsActivity : Activity() {
             .setSingleChoiceItems(options.map(WorkLogic::formatLong).toTypedArray(), options.indexOf(prefs.lunchMin)) { dialog, i ->
                 prefs.lunchMin = options[i]; render(); dialog.dismiss()
             }
-            .show()
-    }
-
-    private fun showLog() {
-        val f = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale("ru"))
-        val lines = Store.get(this).recent(60).joinToString("\n") {
-            val t = Instant.ofEpochMilli(it.time).atZone(ZoneId.systemDefault()).format(f)
-            "$t   ${getString(if (it.type == EventType.ENTER) R.string.log_in else R.string.log_out)}"
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.log)
-            .setMessage(lines.ifEmpty { getString(R.string.log_empty) })
-            .setPositiveButton(R.string.close, null)
             .show()
     }
 }

@@ -14,15 +14,11 @@
     <string name="week">За неделю</string>
     <string name="week_days">с ПН по ПТ</string>
     <string name="until_now">%1$s – сейчас</string>
-    <string name="edited">%1$s · вручную</string>
     <string name="set_end">указать конец</string>
     <string name="legend_work">На работе</string>
     <string name="legend_away">Обед и отсутствие</string>
     <string name="prev_week">Прошлая неделя</string>
     <string name="next_week">Следующая неделя</string>
-    <string name="edit_start">Начало: %1$s</string>
-    <string name="edit_end">Конец: %1$s</string>
-    <string name="edit_reset">Убрать ручную правку</string>
     <string name="edit_wrong">Конец должен быть позже начала</string>
 
     <string name="setup_go">Продолжить</string>
@@ -85,7 +81,29 @@
     <string name="notify_in">Приход %1$s</string>
     <string name="notify_out">Уход %1$s</string>
     <string name="log">Журнал</string>
-    <string name="log_empty">Пока пусто</string>
-    <string name="log_in">вход</string>
-    <string name="log_out">выход</string>
+
+    <string name="cancel">Отмена</string>
+    <string name="edit">Изменить время</string>
+    <string name="edited">Время указано вручную, изменить</string>
+    <string name="edit_reset">Сбросить</string>
+    <string name="edit_hint">Нажмите на время, чтобы изменить его. «Сбросить» вернёт время по геолокации.</string>
+    <string name="edit_need_start">Укажите и начало</string>
+    <string name="start">Начало</string>
+    <string name="end">Конец</string>
+    <string name="now">сейчас</string>
+
+    <string name="log_empty">Записей пока нет</string>
+    <string name="log_in">Вход</string>
+    <string name="log_out">Выход</string>
+    <string name="record_add">Добавить запись</string>
+    <string name="record_change">Изменить время</string>
+    <string name="record_delete">Удалить запись</string>
+    <string name="record_future">Это время ещё не наступило</string>
+    <string name="clear">Очистить</string>
+    <string name="clear_title">Что удалить?</string>
+    <string name="clear_today">Только сегодня</string>
+    <string name="clear_old">Всё до этой недели</string>
+    <string name="clear_all">Весь журнал</string>
+    <string name="clear_note">Часы считаются по журналу, поэтому за эти дни они обнулятся вместе с ручными правками. Вернуть записи нельзя.</string>
+    <string name="clear_yes">Удалить</string>
 </resources>

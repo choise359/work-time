@@ -11,7 +11,7 @@ import java.time.temporal.TemporalAdjusters
 
 enum class EventType { ENTER, EXIT }
 
-data class Event(val type: EventType, val time: Long)
+data class Event(val type: EventType, val time: Long, val id: Long = 0)
 
 /** Отрезок времени в зоне. end == null: выхода в журнале нет. */
 data class Visit(val start: Long, val end: Long?, val open: Boolean = false)

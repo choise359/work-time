@@ -13,6 +13,7 @@
         <TextView android:id="@+id/rowDay" android:layout_width="36dp" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" />
         <TextView android:id="@+id/rowTime" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/muted_strong" android:textSize="15sp" />
         <TextView android:id="@+id/rowSum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/rowEdit" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center_vertical" android:layout_marginStart="8dp" android:src="@drawable/ic_edit" />
     </LinearLayout>
 
     <app.worktime.DayBar android:id="@+id/rowBar" android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginTop="9dp" />

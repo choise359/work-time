@@ -26,6 +26,7 @@
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".MapActivity" android:exported="false" />
+        <activity android:name=".JournalActivity" android:exported="false" />
 
         <receiver android:name=".SignalReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
