@@ -58,6 +58,12 @@ class ScreensTest {
         assertNull(Update.parse("""{"body":"Сборка 12","assets":[]}""", 1))
     }
 
+    @Test fun icon() {
+        val b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+        app.getDrawable(R.mipmap.ic_launcher)!!.apply { setBounds(0, 0, 432, 432) }.draw(Canvas(b))
+        File("build/screens/8_icon.png").apply { parentFile!!.mkdirs() }.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun firstRun() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.setupCard).visibility)

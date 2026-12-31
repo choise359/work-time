@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Рабочее время</string>
+    <string name="app_name">JobTime</string>
     <string name="settings">Настройки</string>
     <string name="back">Назад</string>
     <string name="close">Закрыть</string>
