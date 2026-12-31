@@ -19,4 +19,9 @@
     <color name="danger">#B3261E</color>
     <color name="danger_soft">#FBEAE8</color>
     <color name="icon_screen">#0E8C8C</color>
+    <!-- Выходные -->
+    <color name="weekend">#F08A24</color>
+    <color name="weekend_away">#F9CFA3</color>
+    <color name="weekend_track">#FBEFE2</color>
+    <color name="weekend_text">#B45309</color>
 </resources>

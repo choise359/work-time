@@ -77,13 +77,13 @@ class WorkLogicTest {
     @Test fun weekSum() {
         val ev = (0L..6L).flatMap { listOf(i(8, d = mon.plusDays(it)), o(17, d = mon.plusDays(it))) }
         val w = WorkLogic.week(mon, ev, emptyMap(), Rules(), later, z)
-        assertEquals(5, w.size); assertEquals(45 * 60, w.sumOf { it.workedMin })
+        assertEquals(7, w.size); assertEquals(45 * 60, w.sumOf { it.workedMin })
         assertEquals(mon, WorkLogic.monday(mon.plusDays(6)))
         val auto = WorkLogic.week(mon, ev, emptyMap(), Rules(autoWeekend = true), later, z)
         assertEquals(7, auto.size); assertEquals(63 * 60, auto.sumOf { it.workedMin })
         val sat = mapOf(mon.plusDays(5) to DayEdit(LocalTime.of(10, 0), LocalTime.of(14, 0)))
         val withSat = WorkLogic.week(mon, ev, sat, Rules(), later, z)
-        assertEquals(6, withSat.size); assertEquals(49 * 60, withSat.sumOf { it.workedMin })
+        assertEquals(7, withSat.size); assertEquals(49 * 60, withSat.sumOf { it.workedMin })
     }
     @Test fun monthSum() {
         // декабрь 2026: 23 будних дня; 30 ноября и 1 января в сумму не попадают

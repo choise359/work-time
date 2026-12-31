@@ -47,7 +47,6 @@ class MainActivity : Activity() {
             Prefs(this).apply { showMonth = !showMonth }
             render()
         }
-        findViewById<View>(R.id.btnWeekend).setOnClickListener { addWeekend() }
         findViewById<View>(R.id.btnPrev).setOnClickListener { weekShift--; render() }
         findViewById<View>(R.id.btnNext).setOnClickListener { if (weekShift < 0) { weekShift++; render() } }
     }
@@ -93,7 +92,8 @@ class MainActivity : Activity() {
 
         val monday = WorkLogic.monday(today).plusWeeks(weekShift)
         // День запаса с обеих сторон: смена могла перейти через полночь
-        val week = WorkLogic.week(monday, store.between(millis(monday.minusDays(1)), millis(monday.plusDays(7))), edits, rules, now, zone)
+        val weekEvents = store.between(millis(monday.minusDays(1)), millis(monday.plusDays(8)))
+        val week = WorkLogic.week(monday, weekEvents, edits, rules, now, zone)
         val t = WorkLogic.day(today, store.between(millis(today.minusDays(1)), millis(today.plusDays(1))), edits[today], rules, now, zone)
 
         text(R.id.tvToday, WorkLogic.formatShort(if (WorkLogic.counts(today, edits[today], rules)) t.workedMin else 0))
@@ -115,11 +115,7 @@ class MainActivity : Activity() {
         } else {
             text(R.id.tvTotalTitle, getString(R.string.week))
             text(R.id.tvWeek, WorkLogic.formatShort(week.sumOf { it.workedMin }))
-            text(R.id.tvWeekNote, when {
-                week.size > 5 -> getString(R.string.week_with_weekend)
-                weekShift == 0L -> getString(R.string.week_days)
-                else -> range
-            })
+            text(R.id.tvWeekNote, range)
         }
         text(R.id.tvRange, range)
         findViewById<View>(R.id.btnNext).apply { isEnabled = weekShift < 0; alpha = if (weekShift < 0) 1f else 0.25f }
@@ -136,12 +132,14 @@ class MainActivity : Activity() {
 
         val rows = findViewById<ViewGroup>(R.id.rows)
         while (rows.childCount < week.size) layoutInflater.inflate(R.layout.row_day, rows, true)
-        while (rows.childCount > week.size) rows.removeViewAt(rows.childCount - 1)
-        findViewById<View>(R.id.btnWeekend).visibility = if (week.size < 7) View.VISIBLE else View.GONE
         week.forEachIndexed { i, d ->
             val row = rows.getChildAt(i)
             fun part(ms: Long) = ((hour(d.date, ms) - h0) / (h1 - h0)).toFloat().coerceIn(0f, 1f)
-            row.findViewById<TextView>(R.id.rowDay).text = resources.getStringArray(R.array.days)[d.date.dayOfWeek.value - 1]
+            val weekend = WorkLogic.isWeekend(d.date)
+            row.findViewById<TextView>(R.id.rowDay).apply {
+                text = resources.getStringArray(R.array.days)[i]
+                setTextColor(getColor(if (weekend) R.color.weekend_text else R.color.ink))
+            }
             val time = when {
                 d.start == null -> "–"
                 d.missingEnd -> "${clock(d.start)} – ?"
@@ -160,6 +158,7 @@ class MainActivity : Activity() {
             row.findViewById<DayBar>(R.id.rowBar).set(
                 if (d.start != null && d.end != null) part(d.start) to part(d.end) else null,
                 d.gaps.map { part(it.start) to part(it.end) },
+                weekend,
             )
             row.isEnabled = !d.date.isAfter(today)
             row.findViewById<ImageView>(R.id.rowEdit).apply {
@@ -168,40 +167,22 @@ class MainActivity : Activity() {
                 setColorFilter(getColor(if (d.edited) R.color.accent else R.color.muted))
                 contentDescription = getString(if (d.edited) R.string.edited else R.string.edit)
             }
-            row.setOnClickListener { editDay(d, edits[d.date]) }
+            row.setOnClickListener {
+                // У выходного, который не вошёл в часы, показываем время по геолокации как подсказку
+                val full = if (weekend) WorkLogic.day(d.date, weekEvents, edits[d.date], rules, now, zone) else d
+                editDay(full, edits[d.date])
+            }
         }
     }
 
     private fun weekRange(monday: LocalDate): String {
-        val friday = monday.plusDays(4)
+        val sunday = monday.plusDays(6)
         val full = DateTimeFormatter.ofPattern("d MMMM", ru)
-        return if (monday.month == friday.month) "${monday.dayOfMonth}–${friday.format(full)}"
-        else "${monday.format(full)} – ${friday.format(full)}"
+        return if (monday.month == sunday.month) "${monday.dayOfMonth}–${sunday.format(full)}"
+        else "${monday.format(full)} – ${sunday.format(full)}"
     }
 
     // ---------- Ручная правка дня ----------
-
-    private fun addWeekend() {
-        val today = LocalDate.now(zone)
-        val monday = WorkLogic.monday(today).plusWeeks(weekShift)
-        val store = Store.get(this)
-        val edits = store.edits()
-        val rules = Prefs(this).rules
-        val events = store.between(millis(monday.minusDays(1)), millis(monday.plusDays(8)))
-        val now = System.currentTimeMillis()
-        val shown = WorkLogic.week(monday, events, edits, rules, now, zone).map { it.date }
-        val days = listOf(monday.plusDays(5), monday.plusDays(6)).filter { !it.isAfter(today) && it !in shown }
-        fun open(d: LocalDate) = editDay(WorkLogic.day(d, events, edits[d], rules, now, zone), edits[d])
-        when (days.size) {
-            0 -> Toast.makeText(this, R.string.weekend_future, Toast.LENGTH_LONG).show()
-            1 -> open(days[0])
-            else -> AlertDialog.Builder(this)
-                .setTitle(R.string.weekend_which)
-                .setItems(days.map { title(it) }.toTypedArray()) { _, i -> open(days[i]) }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
-        }
-    }
 
     private fun title(d: LocalDate) =
         d.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", ru)).replaceFirstChar { it.uppercase(ru) }

@@ -140,12 +140,10 @@ object WorkLogic {
     /** Входит ли день в часы: будни всегда, выходной по правилу или если добавлен вручную. */
     fun counts(date: LocalDate, edit: DayEdit?, rules: Rules) = !isWeekend(date) || rules.autoWeekend || edit != null
 
-    /** Неделя: будни всегда, выходные только если в них работали. */
+    /** Все семь дней. Выходной, который не входит в часы, остаётся пустым. */
     fun week(monday: LocalDate, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
         (0L..6L).map { monday.plusDays(it) }
-            .filter { counts(it, edits[it], rules) }
-            .map { day(it, events, edits[it], rules, now, zone) }
-            .filter { !isWeekend(it.date) || it.start != null }
+            .map { if (counts(it, edits[it], rules)) day(it, events, edits[it], rules, now, zone) else DayResult(it) }
 
     fun monthMinutes(month: YearMonth, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
         (1..month.lengthOfMonth()).map { month.atDay(it) }

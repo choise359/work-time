@@ -12,11 +12,10 @@
     <string name="today_in">на работе с %1$s</string>
     <string name="today_out">ушёл с работы в %1$s</string>
     <string name="week">За неделю</string>
-    <string name="week_days">с ПН по ПТ</string>
     <string name="until_now">%1$s – сейчас</string>
     <string name="set_end">указать конец</string>
     <string name="legend_work">На работе</string>
-    <string name="legend_away">Обед и отсутствие</string>
+    <string name="legend_away">Отсутствие</string>
     <string name="prev_week">Прошлая неделя</string>
     <string name="next_week">Следующая неделя</string>
     <string name="edit_wrong">Конец должен быть позже начала</string>
@@ -122,11 +121,8 @@
 
     <string name="month">За месяц</string>
     <string name="switch_total">Переключить неделю и месяц</string>
-    <string name="week_with_weekend">вместе с выходными</string>
     <string name="today_weekend">выходной</string>
-    <string name="weekend_add">+ Работа в выходной</string>
-    <string name="weekend_which">Какой день добавить?</string>
-    <string name="weekend_future">Выходные этой недели ещё не наступили. Прошлые можно открыть стрелкой внизу</string>
     <string name="weekend_auto">Считать выходные автоматически</string>
-    <string name="weekend_auto_note">По геолокации. Если выключено, добавляйте их кнопкой на главном экране</string>
+    <string name="weekend_auto_note">По геолокации. Если выключено, указывайте время карандашом</string>
+    <string name="legend_weekend">Выходной</string>
 </resources>
