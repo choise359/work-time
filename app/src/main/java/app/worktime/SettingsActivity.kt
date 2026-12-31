@@ -26,6 +26,7 @@ class SettingsActivity : Activity() {
         findViewById<View>(R.id.btnCoords).setOnClickListener { enterCoordinates() }
         findViewById<View>(R.id.rowWifi).setOnClickListener { chooseWifi() }
         findViewById<View>(R.id.rowLunch).setOnClickListener { chooseLunch() }
+        findViewById<View>(R.id.rowUpdate).setOnClickListener { update() }
         findViewById<View>(R.id.rowLog).setOnClickListener { startActivity(Intent(this, JournalActivity::class.java)) }
 
         findViewById<SeekBar>(R.id.seekRadius).apply {
@@ -55,6 +56,26 @@ class SettingsActivity : Activity() {
         // На карте могли поменять точку и радиус
         findViewById<SeekBar>(R.id.seekRadius).progress = (prefs.radius - 100) / 10
         render()
+        Update.listener = ::renderUpdate
+        Update.resume(this)
+        renderUpdate()
+    }
+
+    override fun onPause() {
+        Update.listener = null
+        super.onPause()
+    }
+
+    private fun renderUpdate() = text(R.id.tvUpdate, Update.text(this) ?: getString(R.string.update_version, Update.currentName(this)))
+
+    private fun update() {
+        if (Update.text(this) != null) return Update.tap(this)
+        text(R.id.tvUpdate, getString(R.string.update_checking))
+        Update.check(this) { found, error ->
+            if (isDestroyed || found) return@check
+            text(R.id.tvUpdate, if (error == null) getString(R.string.update_none, Update.currentName(this))
+            else getString(R.string.update_check_failed, error))
+        }
     }
 
     private fun text(id: Int, s: String) { findViewById<TextView>(id).text = s }

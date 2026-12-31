@@ -19,6 +19,8 @@
             <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_icon_button" android:contentDescription="@string/settings" android:foreground="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_sliders" />
         </LinearLayout>
 
+        <TextView android:id="@+id/updateBanner" style="@style/Btn" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_btn_soft" android:minHeight="50dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textColor="@color/accent_dark" android:visibility="gone" />
+
         <LinearLayout android:id="@+id/setupCard" style="@style/Card" android:layout_marginTop="14dp" android:padding="18dp" android:visibility="gone">
             <TextView android:id="@+id/setupTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="17sp" android:textStyle="bold" />
             <TextView android:id="@+id/setupNote" style="@style/Note" android:layout_marginTop="4dp" />

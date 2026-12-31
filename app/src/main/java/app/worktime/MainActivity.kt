@@ -41,6 +41,7 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         weekShift = savedInstanceState?.getLong("week") ?: 0
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        findViewById<View>(R.id.updateBanner).setOnClickListener { Update.tap(this) }
         findViewById<View>(R.id.btnPrev).setOnClickListener { weekShift--; render() }
         findViewById<View>(R.id.btnNext).setOnClickListener { if (weekShift < 0) { weekShift++; render() } }
     }
@@ -54,11 +55,22 @@ class MainActivity : Activity() {
         super.onResume()
         Zone.start(this) { if (!isDestroyed) renderSetup() }
         handler.post(tick)
+        Update.listener = ::renderUpdate
+        Update.resume(this)
+        renderUpdate()
+        Update.checkQuietly(this)
     }
 
     override fun onPause() {
         handler.removeCallbacks(tick)
+        Update.listener = null
         super.onPause()
+    }
+
+    private fun renderUpdate() {
+        val banner = findViewById<TextView>(R.id.updateBanner)
+        banner.text = Update.text(this)
+        banner.visibility = if (banner.text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun millis(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()

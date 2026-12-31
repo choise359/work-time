@@ -45,5 +45,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/WorkTime.apk out/screens.zip --title "Рабочее время" --notes "Сборка ${{ github.run_number }}" --target "$GITHUB_SHA"
+          gh release create latest out/WorkTime.apk out/screens.zip --title "Рабочее время" --notes "versionCode=${{ github.run_number }} versionName=$VN" --target "$GITHUB_SHA"

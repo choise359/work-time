@@ -50,6 +50,14 @@ class ScreensTest {
         File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    @Test fun updateIsFound() {
+        fun json(name: String) = """{"body":"versionCode=20 versionName=1.5","assets":[{"name":"$name","browser_download_url":"https://x/a.apk"}]}"""
+        assertEquals(Update.Version(20, "1.5", "https://x/a.apk"), Update.parse(json("WorkTime.apk"), 19))
+        assertNull(Update.parse(json("WorkTime.apk"), 20))
+        assertNull(Update.parse(json("screens.zip"), 19))
+        assertNull(Update.parse("""{"body":"Сборка 12","assets":[]}""", 1))
+    }
+
     @Test fun firstRun() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.setupCard).visibility)

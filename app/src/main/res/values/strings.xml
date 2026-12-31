@@ -108,4 +108,15 @@
     <string name="replace_title">Заменить место работы?</string>
     <string name="replace_note">Новая точка в %1$s от прежней. Время будет считаться по новому месту.</string>
     <string name="replace_yes">Заменить</string>
+
+    <string name="update">Обновление</string>
+    <string name="update_version">Версия %1$s, нажмите, чтобы проверить</string>
+    <string name="update_checking">Проверяю…</string>
+    <string name="update_none">Обновлений нет, версия %1$s</string>
+    <string name="update_check_failed">Не удалось проверить: %1$s</string>
+    <string name="update_available">Есть версия %1$s, обновить</string>
+    <string name="update_downloading">Скачиваю: %1$d%%</string>
+    <string name="update_ready">Установить версию %1$s</string>
+    <string name="update_failed">Не удалось обновить: %1$s. Повторить</string>
+    <string name="update_allow">Разрешите установку приложений и вернитесь назад: обновление продолжится</string>
 </resources>

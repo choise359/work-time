@@ -13,7 +13,7 @@ android {
         targetSdk = 34
         // Номер растёт с каждой сборкой, поэтому новый APK ставится поверх старого
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.3"
+        versionName = "1.4"
     }
 
     signingConfigs {
@@ -47,6 +47,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     // Карта OpenStreetMap: работает без ключа и регистрации
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation("androidx.core:core:1.13.1") // FileProvider: передать APK установщику
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }
