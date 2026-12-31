@@ -49,6 +49,8 @@ class ScreensTest {
 
     @Test fun map() {
         Prefs(app).setPoint(43.238, 76.945)
+        org.robolectric.shadows.ShadowLog.stream = File("build/screens/map_log.txt").apply { parentFile!!.mkdirs() }.let { java.io.PrintStream(it) }
+        org.osmdroid.config.Configuration.getInstance().apply { isDebugMode = true; isDebugTileProviders = true; isDebugMapTileDownloader = true }
         val a = Robolectric.buildActivity(MapActivity::class.java).setup().get()
         shot(a, "4_map")
         // Ждём картинки карты; без сети тест всё равно проходит

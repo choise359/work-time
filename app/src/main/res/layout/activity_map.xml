@@ -13,7 +13,7 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <org.osmdroid.views.MapView android:id="@+id/map" android:layout_width="match_parent" android:layout_height="match_parent" />
         <!-- Низ метки ровно в центре карты -->
-        <ImageView android:layout_width="40dp" android:layout_height="48dp" android:layout_gravity="center" android:layout_marginBottom="48dp" android:importantForAccessibility="no" android:src="@drawable/ic_pin" />
+        <ImageView android:layout_width="40dp" android:layout_height="48dp" android:layout_gravity="center" android:layout_marginBottom="23dp" android:importantForAccessibility="no" android:src="@drawable/ic_pin" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|bottom" android:layout_margin="16dp" android:orientation="vertical">
             <ImageButton android:id="@+id/btnPlus" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_icon_button" android:contentDescription="@string/zoom_in" android:elevation="3dp" android:src="@drawable/ic_plus" />
             <ImageButton android:id="@+id/btnMinus" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="10dp" android:background="@drawable/bg_icon_button" android:contentDescription="@string/zoom_out" android:elevation="3dp" android:src="@drawable/ic_minus" />

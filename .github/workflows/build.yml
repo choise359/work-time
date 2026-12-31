@@ -26,10 +26,11 @@ jobs:
       - name: Test and build
         run: |
           chmod +x ./gradlew
+          curl -s -A app.worktime -o /dev/null -w 'tile %{http_code} %{content_type}\n' https://a.tile.openstreetmap.org/17/93551/47941.png || true
           ./gradlew --no-daemon testDebugUnitTest assembleRelease
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/WorkTime.apk
-          (cd app/build/screens && zip -q ../../../out/screens.zip *.png)
+          (cd app/build/screens && zip -q ../../../out/screens.zip *.png *.txt)
 
       - uses: actions/upload-artifact@v4
         if: always()
