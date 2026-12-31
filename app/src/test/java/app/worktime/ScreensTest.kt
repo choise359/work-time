@@ -51,7 +51,7 @@ class ScreensTest {
     }
 
     @Test fun updateIsFound() {
-        fun json(name: String) = """{"body":"versionCode=20 versionName=1.5\\n\\n## 1.5\\n- новое","assets":[{"name":"$name","browser_download_url":"https://x/a.apk"}]}"""
+        fun json(name: String) = """{"body":"versionCode=20 versionName=1.5\n\n## 1.5\n- новое","assets":[{"name":"$name","browser_download_url":"https://x/a.apk"}]}"""
         assertEquals(Update.Version(20, "1.5", "https://x/a.apk", "## 1.5\n- новое"), Update.parse(json("WorkTime.apk"), 19))
         assertNull(Update.parse(json("WorkTime.apk"), 20))
         assertNull(Update.parse(json("screens.zip"), 19))
