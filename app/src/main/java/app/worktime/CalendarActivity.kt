@@ -125,12 +125,14 @@ class CalendarActivity : Activity() {
                 else -> R.drawable.cell_empty
             })
             addView(TextView(context).apply {
+                gravity = Gravity.CENTER
                 text = d.date.dayOfMonth.toString()
                 textSize = 15f
                 setTextColor(color)
                 if (worked || d.date == today) setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
             if (worked) addView(TextView(context).apply {
+                gravity = Gravity.CENTER
                 text = if (d.missingEnd) "?" else "%d:%02d".format(d.workedMin / 60, d.workedMin % 60)
                 textSize = 11f
                 setTextColor(if (d.missingEnd && !chosen) getColor(R.color.warn) else color)

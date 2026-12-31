@@ -114,6 +114,7 @@ class ScreensTest {
         store.setEdit(monday.plusDays(5), DayEdit(LocalTime.of(10, 0), LocalTime.of(14, 0)))
         a.findViewById<View>(R.id.cardTotal).performClick()
         assertEquals(7, a.findViewById<android.view.ViewGroup>(R.id.rows).childCount)
+        a.findViewById<View>(R.id.setupCard).visibility = View.GONE // в тесте нет служб Google
         shot(a, "9_month")
         a.findViewById<View>(R.id.cardTotal).performClick()
         val cal = Robolectric.buildActivity(CalendarActivity::class.java, android.content.Intent().putExtra("month", java.time.YearMonth.from(monday).toString())).setup().get()
