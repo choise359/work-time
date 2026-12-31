@@ -20,8 +20,10 @@
     <color name="danger_soft">#FBEAE8</color>
     <color name="icon_screen">#0E8C8C</color>
     <!-- Выходные -->
-    <color name="weekend">#F08A24</color>
-    <color name="weekend_away">#F9CFA3</color>
-    <color name="weekend_track">#FBEFE2</color>
-    <color name="weekend_text">#B45309</color>
+    <color name="weekend">#D93A3A</color>
+    <color name="weekend_away">#F3B4B4</color>
+    <color name="weekend_track">#FBE8E8</color>
+    <color name="weekend_text">#C02626</color>
+    <!-- Не хватает данных -->
+    <color name="warn">#B45309</color>
 </resources>

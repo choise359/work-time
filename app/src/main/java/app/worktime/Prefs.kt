@@ -39,10 +39,6 @@ class Prefs(context: Context) {
     var autoWeekend: Boolean
         get() = p.getBoolean("weekend", false)
         set(v) = p.edit().putBoolean("weekend", v).apply()
-    /** Что показывает правая карточка: неделю или месяц */
-    var showMonth: Boolean
-        get() = p.getBoolean("month", false)
-        set(v) = p.edit().putBoolean("month", v).apply()
 
     val rules get() = Rules(lunchMin, deductLunch, autoWeekend)
 

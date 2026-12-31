@@ -26,6 +26,7 @@ class SettingsActivity : Activity() {
         findViewById<View>(R.id.btnCoords).setOnClickListener { enterCoordinates() }
         findViewById<View>(R.id.rowWifi).setOnClickListener { chooseWifi() }
         findViewById<View>(R.id.rowLunch).setOnClickListener { chooseLunch() }
+        findViewById<View>(R.id.rowNews).setOnClickListener { Update.showNews(this) }
         findViewById<View>(R.id.rowUpdate).setOnClickListener { update() }
         findViewById<View>(R.id.rowLog).setOnClickListener { startActivity(Intent(this, JournalActivity::class.java)) }
 

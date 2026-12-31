@@ -140,15 +140,23 @@ object WorkLogic {
     /** Входит ли день в часы: будни всегда, выходной по правилу или если добавлен вручную. */
     fun counts(date: LocalDate, edit: DayEdit?, rules: Rules) = !isWeekend(date) || rules.autoWeekend || edit != null
 
-    /** Все семь дней. Выходной, который не входит в часы, остаётся пустым. */
+    /** Каждый день от from до to включительно. Выходной, который не входит в часы, остаётся пустым. */
+    fun days(from: LocalDate, to: LocalDate, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId): List<DayResult> {
+        fun ms(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
+        return generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.map { d ->
+            if (!counts(d, edits[d], rules)) return@map DayResult(d)
+            // Берём записи с запасом в день: смена могла перейти через полночь
+            val a = ms(d.minusDays(1))
+            val b = ms(d.plusDays(2))
+            day(d, events.filter { it.time in a until b }, edits[d], rules, now, zone)
+        }.toList()
+    }
+
     fun week(monday: LocalDate, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
-        (0L..6L).map { monday.plusDays(it) }
-            .map { if (counts(it, edits[it], rules)) day(it, events, edits[it], rules, now, zone) else DayResult(it) }
+        days(monday, monday.plusDays(6), events, edits, rules, now, zone)
 
     fun monthMinutes(month: YearMonth, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
-        (1..month.lengthOfMonth()).map { month.atDay(it) }
-            .filter { counts(it, edits[it], rules) }
-            .sumOf { day(it, events, edits[it], rules, now, zone).workedMin }
+        days(month.atDay(1), month.atEndOfMonth(), events, edits, rules, now, zone).sumOf { it.workedMin }
 
     fun formatLong(min: Int): String = when {
         min < 60 -> "$min мин"

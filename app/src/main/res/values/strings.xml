@@ -125,4 +125,19 @@
     <string name="weekend_auto">Считать выходные автоматически</string>
     <string name="weekend_auto_note">По геолокации. Если выключено, указывайте время карандашом</string>
     <string name="legend_weekend">Выходной</string>
+
+    <string name="calendar">Календарь</string>
+    <string name="calendar_hint">Нажмите на день, чтобы увидеть время</string>
+    <string name="prev_month">Прошлый месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="month_sum">Всего %1$s</string>
+    <string name="year_title">%1$d год, всего %2$s</string>
+    <string name="year_prev">%1$d год</string>
+    <string name="day_empty">Записей нет</string>
+    <string name="day_away">Отсутствие: %1$s</string>
+    <string name="news">Что нового</string>
+    <string name="news_in">Что нового в версии %1$s</string>
+    <string name="news_done">JobTime обновлён до версии %1$s</string>
+    <string name="news_go">Обновить</string>
+    <string name="news_later">Позже</string>
 </resources>

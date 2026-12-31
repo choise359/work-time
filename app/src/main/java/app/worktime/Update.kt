@@ -1,6 +1,7 @@
 package app.worktime
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -25,7 +26,7 @@ object Update {
     private const val API = "https://api.github.com/repos/choise359/work-time/releases/tags/latest"
     private const val CHECK_EVERY = 6 * 60 * 60_000L
 
-    data class Version(val code: Long, val name: String, val url: String)
+    data class Version(val code: Long, val name: String, val url: String, val notes: String = "")
 
     sealed class State {
         data object None : State()
@@ -57,7 +58,7 @@ object Update {
         val assets = o.getJSONArray("assets")
         return (0 until assets.length()).map { assets.getJSONObject(it) }
             .firstOrNull { it.getString("name") == APK }
-            ?.let { Version(code, name, it.getString("browser_download_url")) }
+            ?.let { Version(code, name, it.getString("browser_download_url"), body.substringAfter('\n', "").trim()) }
     }
 
     /** При открытии приложения: не чаще раза в шесть часов и молча. */
@@ -92,7 +93,7 @@ object Update {
             else -> Unit
         }
         // Храним на диске: когда разрешают установку, Android перезапускает приложение
-        prefs(c).edit().putLong("code", v.code).putString("name", v.name).putString("url", v.url)
+        prefs(c).edit().putLong("code", v.code).putString("name", v.name).putString("url", v.url).putString("notes", v.notes)
             .putBoolean("ready", false).putBoolean("waiting", false).apply()
         set(State.Available(v))
     }
@@ -103,7 +104,7 @@ object Update {
         if (state is State.None) {
             val code = p.getLong("code", 0)
             if (code <= info(a).longVersionCode) return
-            val v = Version(code, p.getString("name", "") ?: "", p.getString("url", "") ?: "")
+            val v = Version(code, p.getString("name", "") ?: "", p.getString("url", "") ?: "", p.getString("notes", "") ?: "")
             state = if (p.getBoolean("ready", false) && file(a).exists()) State.Ready(v) else State.Available(v)
             listener?.invoke()
         }
@@ -112,11 +113,47 @@ object Update {
 
     fun tap(a: Activity) {
         when (val s = state) {
-            is State.Available -> download(a, s.v)
+            is State.Available -> ask(a, s.v)
             is State.Failed -> download(a, s.v)
             is State.Ready -> if (file(a).exists()) install(a) else download(a, s.v)
             else -> Unit
         }
+    }
+
+    /** Сначала показываем, что изменилось, включая пропущенные версии. */
+    private fun ask(a: Activity, v: Version) {
+        val news = Changelog.format(v.notes, currentName(a))
+        if (news.isEmpty()) return download(a, v)
+        AlertDialog.Builder(a)
+            .setTitle(a.getString(R.string.news_in, v.name))
+            .setMessage(news)
+            .setPositiveButton(R.string.news_go) { _, _ -> download(a, v) }
+            .setNegativeButton(R.string.news_later, null)
+            .show()
+    }
+
+    private fun changelog(c: Context) = c.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+
+    fun showNews(a: Activity) {
+        AlertDialog.Builder(a).setTitle(R.string.news).setMessage(Changelog.format(changelog(a), null))
+            .setPositiveButton(R.string.close, null).show()
+    }
+
+    /** Один раз после обновления. При первой установке рассказывать нечего. */
+    fun showNewsOnce(a: Activity) {
+        val now = currentName(a)
+        val seen = prefs(a).getString("seen", null)
+        if (seen == now) return
+        prefs(a).edit().putString("seen", now).apply()
+        val i = info(a)
+        if (seen == null && i.firstInstallTime == i.lastUpdateTime) return
+        val all = changelog(a)
+        // Прошлая версия неизвестна (обновились с 1.8): показываем только текущую
+        val since = seen ?: Changelog.parse(all).getOrNull(1)?.version
+        val news = Changelog.format(all, since)
+        if (news.isEmpty()) return
+        AlertDialog.Builder(a).setTitle(a.getString(R.string.news_done, now)).setMessage(news)
+            .setPositiveButton(R.string.close, null).show()
     }
 
     private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {

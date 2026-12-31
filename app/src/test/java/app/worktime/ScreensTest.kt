@@ -51,8 +51,8 @@ class ScreensTest {
     }
 
     @Test fun updateIsFound() {
-        fun json(name: String) = """{"body":"versionCode=20 versionName=1.5","assets":[{"name":"$name","browser_download_url":"https://x/a.apk"}]}"""
-        assertEquals(Update.Version(20, "1.5", "https://x/a.apk"), Update.parse(json("WorkTime.apk"), 19))
+        fun json(name: String) = """{"body":"versionCode=20 versionName=1.5\\n\\n## 1.5\\n- новое","assets":[{"name":"$name","browser_download_url":"https://x/a.apk"}]}"""
+        assertEquals(Update.Version(20, "1.5", "https://x/a.apk", "## 1.5\n- новое"), Update.parse(json("WorkTime.apk"), 19))
         assertNull(Update.parse(json("WorkTime.apk"), 20))
         assertNull(Update.parse(json("screens.zip"), 19))
         assertNull(Update.parse("""{"body":"Сборка 12","assets":[]}""", 1))
@@ -116,6 +116,18 @@ class ScreensTest {
         assertEquals(7, a.findViewById<android.view.ViewGroup>(R.id.rows).childCount)
         shot(a, "9_month")
         a.findViewById<View>(R.id.cardTotal).performClick()
+        val cal = Robolectric.buildActivity(CalendarActivity::class.java, android.content.Intent().putExtra("month", java.time.YearMonth.from(monday).toString())).setup().get()
+        val grid = cal.findViewById<android.view.ViewGroup>(R.id.grid)
+        val pos = monday.dayOfMonth + 1 + monday.withDayOfMonth(1).dayOfWeek.value - 1 // среда
+        (grid.getChildAt(pos / 7) as android.view.ViewGroup).getChildAt(pos % 7).performClick()
+        shot(cal, "10_calendar")
+        cal.findViewById<View>(R.id.tvMonth).performClick()
+        assertNotNull(org.robolectric.shadows.ShadowDialog.getLatestDialog())
+        shotView(org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView, "11_year")
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss()
+        Update.showNews(a)
+        shotView(org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView, "12_news")
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss()
         store.setEdit(monday.plusDays(5), null)
         shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "3_settings")
 

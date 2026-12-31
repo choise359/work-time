@@ -2,8 +2,6 @@ package app.worktime
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
-import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -15,20 +13,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
-import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class MainActivity : Activity() {
     private val zone get() = ZoneId.systemDefault()
-    private val hhmm = DateTimeFormatter.ofPattern("HH:mm")
-    private val ru = Locale("ru")
     private var weekShift = 0L
+    private var showMonth = false
+    /** Ушли на свой же экран: при возврате неделю не сбрасываем */
+    private var inside = false
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
@@ -41,10 +36,16 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         weekShift = savedInstanceState?.getLong("week") ?: 0
-        findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        showMonth = savedInstanceState?.getBoolean("month") ?: false
+        findViewById<View>(R.id.btnSettings).setOnClickListener { open(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.updateBanner).setOnClickListener { Update.tap(this) }
+        findViewById<View>(R.id.tvRange).setOnClickListener {
+            val monday = WorkLogic.monday(LocalDate.now(zone)).plusWeeks(weekShift)
+            val month = YearMonth.from(if (weekShift == 0L) LocalDate.now(zone) else monday.plusDays(2))
+            open(Intent(this, CalendarActivity::class.java).putExtra("month", month.toString()))
+        }
         findViewById<View>(R.id.cardTotal).setOnClickListener {
-            Prefs(this).apply { showMonth = !showMonth }
+            showMonth = !showMonth
             render()
         }
         findViewById<View>(R.id.btnPrev).setOnClickListener { weekShift--; render() }
@@ -54,6 +55,17 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong("week", weekShift)
+        outState.putBoolean("month", showMonth)
+    }
+
+    private fun open(i: Intent) { inside = true; startActivity(i) }
+
+    override fun onStart() { super.onStart(); inside = false }
+
+    /** Приложение свернули: в следующий раз откроется текущая неделя. */
+    override fun onStop() {
+        if (!inside && !isChangingConfigurations) { weekShift = 0; showMonth = false }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -64,6 +76,7 @@ class MainActivity : Activity() {
         Update.resume(this)
         renderUpdate()
         Update.checkQuietly(this)
+        Update.showNewsOnce(this)
     }
 
     override fun onPause() {
@@ -79,7 +92,6 @@ class MainActivity : Activity() {
     }
 
     private fun millis(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
-    private fun clock(ms: Long): String = Instant.ofEpochMilli(ms).atZone(zone).format(hhmm)
     private fun text(id: Int, s: String) { findViewById<TextView>(id).text = s }
 
     private fun render() {
@@ -105,13 +117,13 @@ class MainActivity : Activity() {
             else -> getString(R.string.today_in, clock(t.start))
         })
         val range = weekRange(monday)
-        if (Prefs(this).showMonth) {
+        if (showMonth) {
             // Неделя на стыке месяцев относится к тому, где большинство её будней
             val month = YearMonth.from(if (weekShift == 0L) today else monday.plusDays(2))
             val events = store.between(millis(month.atDay(1).minusDays(1)), millis(month.atEndOfMonth().plusDays(2)))
             text(R.id.tvTotalTitle, getString(R.string.month))
             text(R.id.tvWeek, WorkLogic.formatShort(WorkLogic.monthMinutes(month, events, edits, rules, now, zone)))
-            text(R.id.tvWeekNote, month.format(DateTimeFormatter.ofPattern("LLLL yyyy", ru)))
+            text(R.id.tvWeekNote, month.format(DateTimeFormatter.ofPattern("LLLL yyyy", RU)))
         } else {
             text(R.id.tvTotalTitle, getString(R.string.week))
             text(R.id.tvWeek, WorkLogic.formatShort(week.sumOf { it.workedMin }))
@@ -153,7 +165,7 @@ class MainActivity : Activity() {
                     d.missingEnd -> getString(R.string.set_end)
                     else -> WorkLogic.formatLong(d.workedMin)
                 }
-                setTextColor(getColor(if (d.missingEnd) R.color.danger else R.color.ink))
+                setTextColor(getColor(if (d.missingEnd) R.color.warn else R.color.ink))
             }
             row.findViewById<DayBar>(R.id.rowBar).set(
                 if (d.start != null && d.end != null) part(d.start) to part(d.end) else null,
@@ -170,68 +182,17 @@ class MainActivity : Activity() {
             row.setOnClickListener {
                 // У выходного, который не вошёл в часы, показываем время по геолокации как подсказку
                 val full = if (weekend) WorkLogic.day(d.date, weekEvents, edits[d.date], rules, now, zone) else d
-                editDay(full, edits[d.date])
+                editDay(full, edits[d.date]) { render() }
             }
         }
     }
 
     private fun weekRange(monday: LocalDate): String {
         val sunday = monday.plusDays(6)
-        val full = DateTimeFormatter.ofPattern("d MMMM", ru)
+        val full = DateTimeFormatter.ofPattern("d MMMM", RU)
         return if (monday.month == sunday.month) "${monday.dayOfMonth}–${sunday.format(full)}"
         else "${monday.format(full)} – ${sunday.format(full)}"
     }
-
-    // ---------- Ручная правка дня ----------
-
-    private fun title(d: LocalDate) =
-        d.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", ru)).replaceFirstChar { it.uppercase(ru) }
-
-    private fun editDay(d: DayResult, edit: DayEdit?) {
-        val view = layoutInflater.inflate(R.layout.edit_day, null)
-        // Храним только то, что человек изменил сам: остальное продолжает считаться по геолокации
-        var start = edit?.start
-        var end = edit?.end
-        fun local(ms: Long?) = ms?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() }
-        fun shownStart() = start ?: local(d.start)
-        fun shownEnd() = end ?: if (d.ongoing) null else local(d.end)
-        fun show() {
-            view.findViewById<TextView>(R.id.editStart).text = shownStart()?.format(hhmm) ?: "–:–"
-            view.findViewById<TextView>(R.id.editEnd).text =
-                shownEnd()?.format(hhmm) ?: if (d.ongoing) getString(R.string.now) else "–:–"
-        }
-        view.findViewById<View>(R.id.boxStart).setOnClickListener { pick(shownStart() ?: LocalTime.of(8, 0)) { start = it; show() } }
-        view.findViewById<View>(R.id.boxEnd).setOnClickListener { pick(shownEnd() ?: LocalTime.of(17, 0)) { end = it; show() } }
-        show()
-        val builder = AlertDialog.Builder(this)
-            .setTitle(title(d.date))
-            .setView(view)
-            .setPositiveButton(R.string.save, null)
-            .setNegativeButton(R.string.cancel, null)
-        if (d.edited) builder.setNeutralButton(R.string.edit_reset) { _, _ -> Store.get(this).setEdit(d.date, null); render() }
-        val dialog = builder.show()
-        // Свой обработчик, чтобы окно не закрывалось при ошибке
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val s = shownStart()
-            val e = shownEnd()
-            val error = when {
-                s == null && e != null -> R.string.edit_need_start
-                s != null && e != null && !e.isAfter(s) -> R.string.edit_wrong
-                else -> null
-            }
-            if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-            else {
-                // Выходной входит в часы, только если он записан явно, поэтому сохраняем и то, что подставила геолокация
-                val edited = if (WorkLogic.isWeekend(d.date)) DayEdit(s, e) else DayEdit(start, end)
-                Store.get(this).setEdit(d.date, edited)
-                dialog.dismiss()
-                render()
-            }
-        }
-    }
-
-    private fun pick(t: LocalTime, ok: (LocalTime) -> Unit) =
-        TimePickerDialog(this, { _, h, m -> ok(LocalTime.of(h, m)) }, t.hour, t.minute, true).show()
 
     // ---------- Первая настройка: по одному шагу за раз ----------
 
@@ -241,7 +202,7 @@ class MainActivity : Activity() {
             !Zone.hasFine(this) -> Triple(R.string.step1_title, R.string.step1_note) { askLocation() }
             !Zone.hasBackground(this) -> Triple(R.string.step2_title, R.string.step2_note) { askBackground() }
             Prefs(this).point == null -> Triple(R.string.step3_title, R.string.step3_note) {
-                startActivity(Intent(this, MapActivity::class.java))
+                open(Intent(this, MapActivity::class.java))
             }
             !Zone.locationOn(this) -> Triple(R.string.step4_title, R.string.step4_note) {
                 startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
