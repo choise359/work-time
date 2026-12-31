@@ -36,7 +36,15 @@ class Prefs(context: Context) {
         get() = p.getInt("fence_error", 0)
         set(v) = p.edit().putInt("fence_error", v).apply()
 
-    val rules get() = Rules(lunchMin, deductLunch)
+    var autoWeekend: Boolean
+        get() = p.getBoolean("weekend", false)
+        set(v) = p.edit().putBoolean("weekend", v).apply()
+    /** Что показывает правая карточка: неделю или месяц */
+    var showMonth: Boolean
+        get() = p.getBoolean("month", false)
+        set(v) = p.edit().putBoolean("month", v).apply()
+
+    val rules get() = Rules(lunchMin, deductLunch, autoWeekend)
 
     var presence: Presence
         get() = Presence(p.getBoolean("geo", false), p.getBoolean("hold", false), p.getLong("lost", 0))

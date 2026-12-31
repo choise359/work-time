@@ -44,6 +44,10 @@ class SettingsActivity : Activity() {
             isChecked = prefs.deductLunch
             setOnCheckedChangeListener { _, on -> prefs.deductLunch = on; render() }
         }
+        findViewById<Switch>(R.id.swWeekend).apply {
+            isChecked = prefs.autoWeekend
+            setOnCheckedChangeListener { _, on -> prefs.autoWeekend = on }
+        }
         findViewById<Switch>(R.id.swNotify).apply {
             isChecked = prefs.notify
             setOnCheckedChangeListener { _, on -> prefs.notify = on }

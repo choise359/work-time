@@ -79,6 +79,19 @@ class WorkLogicTest {
         val w = WorkLogic.week(mon, ev, emptyMap(), Rules(), later, z)
         assertEquals(5, w.size); assertEquals(45 * 60, w.sumOf { it.workedMin })
         assertEquals(mon, WorkLogic.monday(mon.plusDays(6)))
+        val auto = WorkLogic.week(mon, ev, emptyMap(), Rules(autoWeekend = true), later, z)
+        assertEquals(7, auto.size); assertEquals(63 * 60, auto.sumOf { it.workedMin })
+        val sat = mapOf(mon.plusDays(5) to DayEdit(LocalTime.of(10, 0), LocalTime.of(14, 0)))
+        val withSat = WorkLogic.week(mon, ev, sat, Rules(), later, z)
+        assertEquals(6, withSat.size); assertEquals(49 * 60, withSat.sumOf { it.workedMin })
+    }
+    @Test fun monthSum() {
+        // декабрь 2026: 23 будних дня; 30 ноября и 1 января в сумму не попадают
+        val first = LocalDate.of(2026, 11, 30)
+        val ev = (0L..32L).flatMap { listOf(i(8, d = first.plusDays(it)), o(17, d = first.plusDays(it))) }
+        val end = t(12, 0, LocalDate.of(2027, 1, 15)); val dec = YearMonth.of(2026, 12)
+        assertEquals(23 * 540, WorkLogic.monthMinutes(dec, ev, emptyMap(), Rules(), end, z))
+        assertEquals(31 * 540, WorkLogic.monthMinutes(dec, ev, emptyMap(), Rules(autoWeekend = true), end, z))
     }
     @Test fun formats() {
         assertEquals("9 ч", WorkLogic.formatLong(540)); assertEquals("9 ч 08 мин", WorkLogic.formatLong(548))

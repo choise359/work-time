@@ -32,9 +32,9 @@ class ScreensTest {
         val dm = a.resources.displayMetrics
         v.measure(
             View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec((dm.heightPixels * 1.25).toInt(), View.MeasureSpec.EXACTLY),
         )
-        v.layout(0, 0, dm.widthPixels, dm.heightPixels)
+        v.layout(0, 0, dm.widthPixels, (dm.heightPixels * 1.25).toInt())
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(b))
         val f = File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
@@ -111,6 +111,15 @@ class ScreensTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         a.findViewById<View>(R.id.btnPrev).performClick()
         shot(a, "2_week")
+        store.setEdit(monday.plusDays(5), DayEdit(LocalTime.of(10, 0), LocalTime.of(14, 0)))
+        a.findViewById<View>(R.id.cardTotal).performClick()
+        assertEquals(6, a.findViewById<android.view.ViewGroup>(R.id.rows).childCount)
+        shot(a, "9_month")
+        a.findViewById<View>(R.id.cardTotal).performClick()
+        store.setEdit(monday.plusDays(5), null)
+        a.findViewById<View>(R.id.btnWeekend).performClick()
+        assertNotNull(org.robolectric.shadows.ShadowDialog.getLatestDialog())
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss()
         shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "3_settings")
 
         a.findViewById<android.view.ViewGroup>(R.id.rows).getChildAt(4).performClick()

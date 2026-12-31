@@ -4,6 +4,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
@@ -20,7 +21,12 @@ data class DayEdit(val start: LocalTime? = null, val end: LocalTime? = null)
 
 data class Gap(val start: Long, val end: Long)
 
-data class Rules(val lunchMin: Int = 60, val deductLunch: Boolean = false)
+data class Rules(
+    val lunchMin: Int = 60,
+    val deductLunch: Boolean = false,
+    /** Считать выходные по геолокации. Иначе только те, что добавлены вручную. */
+    val autoWeekend: Boolean = false,
+)
 
 data class DayResult(
     val date: LocalDate,
@@ -129,9 +135,22 @@ object WorkLogic {
 
     fun monday(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
-    /** Пять дней, ПН–ПТ. Выходные в сумму не входят. */
+    fun isWeekend(date: LocalDate) = date.dayOfWeek >= DayOfWeek.SATURDAY
+
+    /** Входит ли день в часы: будни всегда, выходной по правилу или если добавлен вручную. */
+    fun counts(date: LocalDate, edit: DayEdit?, rules: Rules) = !isWeekend(date) || rules.autoWeekend || edit != null
+
+    /** Неделя: будни всегда, выходные только если в них работали. */
     fun week(monday: LocalDate, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
-        (0L..4L).map { monday.plusDays(it) }.map { day(it, events, edits[it], rules, now, zone) }
+        (0L..6L).map { monday.plusDays(it) }
+            .filter { counts(it, edits[it], rules) }
+            .map { day(it, events, edits[it], rules, now, zone) }
+            .filter { !isWeekend(it.date) || it.start != null }
+
+    fun monthMinutes(month: YearMonth, events: List<Event>, edits: Map<LocalDate, DayEdit>, rules: Rules, now: Long, zone: ZoneId) =
+        (1..month.lengthOfMonth()).map { month.atDay(it) }
+            .filter { counts(it, edits[it], rules) }
+            .sumOf { day(it, events, edits[it], rules, now, zone).workedMin }
 
     fun formatLong(min: Int): String = when {
         min < 60 -> "$min мин"

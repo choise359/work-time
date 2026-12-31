@@ -5,7 +5,7 @@
     <string name="back">Назад</string>
     <string name="close">Закрыть</string>
     <string name="save">Сохранить</string>
-    <string-array name="days"><item>ПН</item><item>ВТ</item><item>СР</item><item>ЧТ</item><item>ПТ</item></string-array>
+    <string-array name="days"><item>ПН</item><item>ВТ</item><item>СР</item><item>ЧТ</item><item>ПТ</item><item>СБ</item><item>ВС</item></string-array>
 
     <string name="today">Сегодня</string>
     <string name="today_none">пока не на работе</string>
@@ -119,4 +119,14 @@
     <string name="update_ready">Установить версию %1$s</string>
     <string name="update_failed">Не удалось обновить: %1$s. Повторить</string>
     <string name="update_allow">Разрешите установку приложений и вернитесь назад: обновление продолжится</string>
+
+    <string name="month">За месяц</string>
+    <string name="switch_total">Переключить неделю и месяц</string>
+    <string name="week_with_weekend">вместе с выходными</string>
+    <string name="today_weekend">выходной</string>
+    <string name="weekend_add">+ Работа в выходной</string>
+    <string name="weekend_which">Какой день добавить?</string>
+    <string name="weekend_future">Выходные этой недели ещё не наступили. Прошлые можно открыть стрелкой внизу</string>
+    <string name="weekend_auto">Считать выходные автоматически</string>
+    <string name="weekend_auto_note">По геолокации. Если выключено, добавляйте их кнопкой на главном экране</string>
 </resources>
