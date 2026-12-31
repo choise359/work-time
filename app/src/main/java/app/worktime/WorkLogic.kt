@@ -150,9 +150,10 @@ object WorkLogic {
     }
 
     fun parseCoordinates(text: String): Pair<Double, Double>? {
-        val m = Regex("""^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$""").find(text) ?: return null
-        val lat = m.groupValues[1].toDouble()
-        val lon = m.groupValues[2].toDouble()
+        val num = """(-?\d{1,3}(?:[.,]\d+)?)"""
+        val m = Regex("""^[\s(]*$num°?\s*[,;\s]\s*$num°?[\s)]*$""").find(text) ?: return null
+        val lat = m.groupValues[1].replace(',', '.').toDouble()
+        val lon = m.groupValues[2].replace(',', '.').toDouble()
         return if (lat in -90.0..90.0 && lon in -180.0..180.0) lat to lon else null
     }
 }

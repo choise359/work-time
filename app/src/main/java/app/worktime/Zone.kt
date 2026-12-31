@@ -17,6 +17,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiManager
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 import com.google.android.gms.location.GeofencingRequest
@@ -68,7 +69,11 @@ object Zone {
             .build()
         LocationServices.getGeofencingClient(c)
             .addGeofences(request, signal(c, SignalReceiver.GEO, 1))
-            .addOnCompleteListener { done() }
+            .addOnCompleteListener { task ->
+                Prefs(c).fenceError =
+                    if (task.isSuccessful) 0 else (task.exception as? ApiException)?.statusCode ?: -1
+                done()
+            }
     }
 
     private fun watchWifi(c: Context) {

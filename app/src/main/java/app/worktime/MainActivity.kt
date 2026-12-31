@@ -51,7 +51,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        Zone.start(this)
+        Zone.start(this) { if (!isDestroyed) renderSetup() }
         handler.post(tick)
     }
 
@@ -182,16 +182,19 @@ class MainActivity : Activity() {
             !Zone.hasFine(this) -> Triple(R.string.step1_title, R.string.step1_note) { askLocation() }
             !Zone.hasBackground(this) -> Triple(R.string.step2_title, R.string.step2_note) { askBackground() }
             Prefs(this).point == null -> Triple(R.string.step3_title, R.string.step3_note) {
-                startActivity(Intent(this, SettingsActivity::class.java))
+                startActivity(Intent(this, MapActivity::class.java))
             }
             !Zone.locationOn(this) -> Triple(R.string.step4_title, R.string.step4_note) {
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            Prefs(this).fenceError != 0 -> Triple(R.string.step5_title, R.string.step5_note) {
                 startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             }
             else -> { card.visibility = View.GONE; return }
         }
         card.visibility = View.VISIBLE
         text(R.id.setupTitle, getString(title))
-        text(R.id.setupNote, getString(note))
+        text(R.id.setupNote, getString(note, Prefs(this).fenceError))
         findViewById<View>(R.id.setupButton).setOnClickListener { action() }
     }
 

@@ -3,6 +3,7 @@ package app.worktime
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -29,6 +30,7 @@ class SettingsActivity : Activity() {
         setContentView(R.layout.activity_settings)
         prefs = Prefs(this)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnMap).setOnClickListener { startActivity(Intent(this, MapActivity::class.java)) }
         findViewById<View>(R.id.btnHere).setOnClickListener { pointHere() }
         findViewById<View>(R.id.btnCoords).setOnClickListener { enterCoordinates() }
         findViewById<View>(R.id.rowWifi).setOnClickListener { chooseWifi() }
@@ -54,6 +56,13 @@ class SettingsActivity : Activity() {
             isChecked = prefs.notify
             setOnCheckedChangeListener { _, on -> prefs.notify = on }
         }
+        render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // На карте могли поменять точку и радиус
+        findViewById<SeekBar>(R.id.seekRadius).progress = (prefs.radius - 100) / 10
         render()
     }
 

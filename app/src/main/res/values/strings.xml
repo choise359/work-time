@@ -31,9 +31,12 @@
     <string name="step2_title">Разрешите «Всегда»</string>
     <string name="step2_note">Откроются настройки Android: выберите «Разрешить в любом режиме». Иначе приход не отметится, пока экран выключен.</string>
     <string name="step3_title">Укажите место работы</string>
-    <string name="step3_note">Одной кнопкой, когда будете на работе, или по координатам прямо сейчас.</string>
+    <string name="step3_note">Найдите здание на карте. Это можно сделать прямо сейчас, из дома.</string>
     <string name="step4_title">Геолокация выключена</string>
     <string name="step4_note">Пока она выключена, приход и уход не отмечаются. Wi‑Fi без неё тоже не поможет: Android скрывает имя сети.</string>
+
+    <string name="step5_title">Слежение не включилось</string>
+    <string name="step5_note">Обычно помогает «Точность геолокации»: Настройки телефона → Местоположение → Службы геолокации. Включите её и вернитесь сюда. Код ошибки: %1$d.</string>
 
     <string name="place">Место работы</string>
     <string name="point_set">Точка задана</string>
@@ -44,6 +47,14 @@
     <string name="meters">%1$d м</string>
     <string name="here">Я сейчас на работе</string>
     <string name="searching">Определяю место…</string>
+    <string name="choose_map">Выбрать на карте</string>
+    <string name="map_hint">Двигайте карту, чтобы метка встала на ваше здание. Круг показывает, где вы считаетесь на работе.</string>
+    <string name="map_save">Сохранить место</string>
+    <string name="map_zoom_in">Приблизьте карту, чтобы метка встала точно на здание</string>
+    <string name="zoom_in">Приблизить</string>
+    <string name="zoom_out">Отдалить</string>
+    <string name="my_place">Где я сейчас</string>
+    <string name="osm">© OpenStreetMap</string>
     <string name="coords">Ввести координаты</string>
     <string name="coords_title">Координаты работы</string>
     <string name="coords_note">В Google Картах нажмите и удерживайте палец на здании: координаты появятся в строке поиска. Скопируйте их сюда.</string>

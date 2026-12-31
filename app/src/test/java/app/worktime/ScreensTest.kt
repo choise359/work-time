@@ -47,6 +47,19 @@ class ScreensTest {
         shot(a, "1_first_run")
     }
 
+    @Test fun map() {
+        Prefs(app).setPoint(43.238, 76.945)
+        val a = Robolectric.buildActivity(MapActivity::class.java).setup().get()
+        shot(a, "4_map")
+        // Ждём картинки карты; без сети тест всё равно проходит
+        repeat(24) { Thread.sleep(500); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
+        shot(a, "4_map")
+        a.findViewById<View>(R.id.btnSave).performClick()
+        assertTrue(a.isFinishing)
+        assertEquals(43.238, Prefs(app).point!!.first, 0.0005)
+        assertEquals(76.945, Prefs(app).point!!.second, 0.0005)
+    }
+
     @Test fun filledWeekAndSettings() {
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         Prefs(app).setPoint(43.238, 76.945)

@@ -90,6 +90,8 @@ class WorkLogicTest {
     }
     @Test fun coordinates() {
         assertEquals(43.238 to 76.945, WorkLogic.parseCoordinates("43.238, 76.945"))
+        assertEquals(43.238 to 76.945, WorkLogic.parseCoordinates("43,238, 76,945"))
+        assertEquals(43.238 to 76.945, WorkLogic.parseCoordinates("(43.238 76.945)"))
         assertNull(WorkLogic.parseCoordinates("Алматы")); assertNull(WorkLogic.parseCoordinates("143.2, 76.9"))
     }
 }

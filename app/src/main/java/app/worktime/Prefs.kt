@@ -31,6 +31,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("notify", true)
         set(v) = p.edit().putBoolean("notify", v).apply()
 
+    /** Код ошибки последнего включения слежения; 0, если всё в порядке */
+    var fenceError: Int
+        get() = p.getInt("fence_error", 0)
+        set(v) = p.edit().putInt("fence_error", v).apply()
+
     val rules get() = Rules(lunchMin, deductLunch)
 
     var presence: Presence
