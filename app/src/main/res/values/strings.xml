@@ -10,7 +10,7 @@
     <string name="today">Сегодня</string>
     <string name="today_none">пока не на работе</string>
     <string name="today_in">на работе с %1$s</string>
-    <string name="today_out">вне работы с %1$s</string>
+    <string name="today_out">ушёл с работы в %1$s</string>
     <string name="week">За неделю</string>
     <string name="week_days">с ПН по ПТ</string>
     <string name="until_now">%1$s – сейчас</string>
@@ -73,10 +73,10 @@
 
     <string name="other">Прочее</string>
     <string name="notify">Уведомлять</string>
-    <string name="notify_note">«На работе с 08:02», «Вне работы с 17:00»</string>
+    <string name="notify_note">«На работе с 08:02», «Ушёл с работы в 17:00»</string>
     <string name="notify_channel">Начало и конец работы</string>
     <string name="notify_in">На работе с %1$s</string>
-    <string name="notify_out">Вне работы с %1$s</string>
+    <string name="notify_out">Ушёл с работы в %1$s</string>
     <string name="log">Журнал</string>
 
     <string name="cancel">Отмена</string>
