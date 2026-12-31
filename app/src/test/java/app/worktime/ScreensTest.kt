@@ -63,7 +63,15 @@ class ScreensTest {
         // Ждём картинки карты; без сети тест всё равно проходит
         // Сначала картинка скачивается в кэш, при следующей отрисовке берётся из него
         repeat(20) { Thread.sleep(500); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); shot(a, "4_map") }
+        // Случайная замена места: сначала вопрос, без ответа ничего не меняется
+        Prefs(app).setPoint(43.3, 76.945)
         a.findViewById<View>(R.id.btnSave).performClick()
+        assertFalse(a.isFinishing)
+        assertEquals(43.3, Prefs(app).point!!.first, 0.0)
+        val ask = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        shotView(ask.window!!.decorView, "7_replace")
+        ask.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         assertTrue(a.isFinishing)
         assertEquals(43.238, Prefs(app).point!!.first, 0.0005)
         assertEquals(76.945, Prefs(app).point!!.second, 0.0005)

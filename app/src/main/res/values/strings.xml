@@ -41,8 +41,6 @@
     <string name="point_saved">Место работы сохранено</string>
     <string name="radius">Радиус</string>
     <string name="meters">%1$d м</string>
-    <string name="here">Я сейчас на работе</string>
-    <string name="searching">Определяю место…</string>
     <string name="choose_map">Выбрать на карте</string>
     <string name="map_hint">Двигайте карту, чтобы метка встала на ваше здание. Круг показывает, где вы считаетесь на работе.</string>
     <string name="map_save">Сохранить место</string>
@@ -58,7 +56,6 @@
     <string name="need_permission">Сначала разрешите геолокацию на главном экране</string>
     <string name="need_location">Включите геолокацию на телефоне</string>
     <string name="not_found">Не удалось определить место. Подойдите к окну и повторите</string>
-    <string name="not_accurate">Слишком неточно. Подойдите к окну и повторите</string>
 
     <string name="wifi">Wi‑Fi на работе</string>
     <string name="wifi_none">не задан</string>
@@ -106,4 +103,9 @@
     <string name="clear_all">Весь журнал</string>
     <string name="clear_note">Часы считаются по журналу, поэтому за эти дни они обнулятся вместе с ручными правками. Вернуть записи нельзя.</string>
     <string name="clear_yes">Удалить</string>
+
+    <string name="kilometers">%1$s км</string>
+    <string name="replace_title">Заменить место работы?</string>
+    <string name="replace_note">Новая точка в %1$s от прежней. Время будет считаться по новому месту.</string>
+    <string name="replace_yes">Заменить</string>
 </resources>

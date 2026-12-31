@@ -117,11 +117,15 @@ class MapActivity : Activity() {
     private fun save() {
         // На мелком масштабе промах на палец это десятки километров
         if (map.zoomLevelDouble < 14) return toast(R.string.map_zoom_in)
-        prefs.radius = radius
-        prefs.setPoint(map.mapCenter.latitude, map.mapCenter.longitude)
-        Zone.start(this)
-        toast(R.string.point_saved)
-        finish()
+        val lat = map.mapCenter.latitude
+        val lon = map.mapCenter.longitude
+        confirmPoint(lat, lon) {
+            prefs.radius = radius
+            prefs.setPoint(lat, lon)
+            Zone.start(this)
+            toast(R.string.point_saved)
+            finish()
+        }
     }
 
     /** Круг вокруг центра карты в настоящих метрах. */

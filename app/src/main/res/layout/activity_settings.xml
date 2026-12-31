@@ -28,7 +28,6 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView android:id="@+id/btnMap" style="@style/Btn" android:layout_marginStart="18dp" android:layout_marginTop="16dp" android:layout_marginEnd="18dp" android:background="@drawable/bg_btn_primary" android:text="@string/choose_map" android:textColor="#FFFFFF" />
-            <TextView android:id="@+id/btnHere" style="@style/Btn" android:layout_marginStart="18dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp" android:background="@drawable/bg_btn_soft" android:text="@string/here" android:textColor="@color/accent_dark" />
             <TextView android:id="@+id/btnCoords" style="@style/Btn" android:layout_marginStart="18dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_btn_soft" android:text="@string/coords" android:textColor="@color/accent_dark" />
             <LinearLayout style="@style/Row" android:background="@null">
                 <TextView style="@style/Label" android:text="@string/radius" />

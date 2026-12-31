@@ -1,6 +1,5 @@
 package app.worktime
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -13,14 +12,10 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.CancellationTokenSource
 import java.util.Locale
 
 class SettingsActivity : Activity() {
     private lateinit var prefs: Prefs
-    private var search: CancellationTokenSource? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +23,6 @@ class SettingsActivity : Activity() {
         prefs = Prefs(this)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnMap).setOnClickListener { startActivity(Intent(this, MapActivity::class.java)) }
-        findViewById<View>(R.id.btnHere).setOnClickListener { pointHere() }
         findViewById<View>(R.id.btnCoords).setOnClickListener { enterCoordinates() }
         findViewById<View>(R.id.rowWifi).setOnClickListener { chooseWifi() }
         findViewById<View>(R.id.rowLunch).setOnClickListener { chooseLunch() }
@@ -63,11 +57,6 @@ class SettingsActivity : Activity() {
         render()
     }
 
-    override fun onDestroy() {
-        search?.cancel()
-        super.onDestroy()
-    }
-
     private fun text(id: Int, s: String) { findViewById<TextView>(id).text = s }
     private fun toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_LONG).show()
 
@@ -79,32 +68,6 @@ class SettingsActivity : Activity() {
         text(R.id.tvWifi, prefs.wifi ?: getString(R.string.wifi_none))
         text(R.id.tvLunch, WorkLogic.formatLong(prefs.lunchMin))
         text(R.id.tvDeductNote, getString(if (prefs.deductLunch) R.string.deduct_on else R.string.deduct_off))
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun pointHere() {
-        if (!Zone.hasFine(this)) return toast(R.string.need_permission)
-        if (!Zone.locationOn(this)) return toast(R.string.need_location)
-        val button = findViewById<TextView>(R.id.btnHere)
-        button.isEnabled = false
-        button.setText(R.string.searching)
-        val source = CancellationTokenSource().also { search = it }
-        LocationServices.getFusedLocationProviderClient(this)
-            .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, source.token)
-            .addOnCompleteListener { task ->
-                if (isDestroyed) return@addOnCompleteListener
-                button.isEnabled = true
-                button.setText(R.string.here)
-                val loc = if (task.isSuccessful) task.result else null
-                when {
-                    loc == null -> toast(R.string.not_found)
-                    loc.accuracy > 100 -> toast(R.string.not_accurate)
-                    else -> {
-                        if (prefs.wifi == null) prefs.wifi = Zone.currentWifi(this)
-                        savePoint(loc.latitude, loc.longitude)
-                    }
-                }
-            }
     }
 
     private fun savePoint(lat: Double, lon: Double) {
@@ -126,7 +89,7 @@ class SettingsActivity : Activity() {
             .setView(FrameLayout(this).apply { setPadding(pad, 0, pad, 0); addView(field) })
             .setPositiveButton(R.string.save) { _, _ ->
                 val c = WorkLogic.parseCoordinates(field.text.toString())
-                if (c == null) toast(R.string.coords_wrong) else savePoint(c.first, c.second)
+                if (c == null) toast(R.string.coords_wrong) else confirmPoint(c.first, c.second) { savePoint(c.first, c.second) }
             }
             .setNegativeButton(R.string.close, null)
             .show()
