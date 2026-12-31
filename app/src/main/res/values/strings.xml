@@ -10,7 +10,7 @@
     <string name="today">Сегодня</string>
     <string name="today_none">пока не на работе</string>
     <string name="today_in">на работе с %1$s</string>
-    <string name="today_out">не на работе с %1$s</string>
+    <string name="today_out">вне работы с %1$s</string>
     <string name="week">За неделю</string>
     <string name="week_days">с ПН по ПТ</string>
     <string name="until_now">%1$s – сейчас</string>
@@ -25,11 +25,11 @@
     <string name="step1_title">Разрешите геолокацию</string>
     <string name="step1_note">По ней приложение узнаёт, что вы на работе. Выберите точное местоположение и «При использовании приложения».</string>
     <string name="step2_title">Разрешите «Всегда»</string>
-    <string name="step2_note">Откроются настройки Android: выберите «Разрешить в любом режиме». Иначе приход не отметится, пока экран выключен.</string>
+    <string name="step2_note">Откроются настройки Android: выберите «Разрешить в любом режиме». Иначе время не начнёт считаться, пока экран выключен.</string>
     <string name="step3_title">Укажите место работы</string>
     <string name="step3_note">Найдите здание на карте. Это можно сделать прямо сейчас, из дома.</string>
     <string name="step4_title">Геолокация выключена</string>
-    <string name="step4_note">Пока она выключена, приход и уход не отмечаются. Wi‑Fi без неё тоже не поможет: Android скрывает имя сети.</string>
+    <string name="step4_note">Пока она выключена, время не считается. Wi‑Fi без неё тоже не поможет: Android скрывает имя сети.</string>
 
     <string name="step5_title">Слежение не включилось</string>
     <string name="step5_note">Обычно помогает «Точность геолокации»: Настройки телефона → Местоположение → Службы геолокации. Включите её и вернитесь сюда. Код ошибки: %1$d.</string>
@@ -73,10 +73,10 @@
 
     <string name="other">Прочее</string>
     <string name="notify">Уведомлять</string>
-    <string name="notify_note">«Приход 08:02», «Уход 17:00»</string>
-    <string name="notify_channel">Приход и уход</string>
-    <string name="notify_in">Приход %1$s</string>
-    <string name="notify_out">Уход %1$s</string>
+    <string name="notify_note">«На работе с 08:02», «Вне работы с 17:00»</string>
+    <string name="notify_channel">Начало и конец работы</string>
+    <string name="notify_in">На работе с %1$s</string>
+    <string name="notify_out">Вне работы с %1$s</string>
     <string name="log">Журнал</string>
 
     <string name="cancel">Отмена</string>
