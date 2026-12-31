@@ -49,13 +49,11 @@ class ScreensTest {
 
     @Test fun map() {
         Prefs(app).setPoint(43.238, 76.945)
-        org.robolectric.shadows.ShadowLog.stream = File("build/screens/map_log.txt").apply { parentFile!!.mkdirs() }.let { java.io.PrintStream(it) }
-        org.osmdroid.config.Configuration.getInstance().apply { isDebugMode = true; isDebugTileProviders = true; isDebugMapTileDownloader = true }
         val a = Robolectric.buildActivity(MapActivity::class.java).setup().get()
         shot(a, "4_map")
         // Ждём картинки карты; без сети тест всё равно проходит
-        repeat(24) { Thread.sleep(500); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
-        shot(a, "4_map")
+        // Сначала картинка скачивается в кэш, при следующей отрисовке берётся из него
+        repeat(20) { Thread.sleep(500); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); shot(a, "4_map") }
         a.findViewById<View>(R.id.btnSave).performClick()
         assertTrue(a.isFinishing)
         assertEquals(43.238, Prefs(app).point!!.first, 0.0005)
