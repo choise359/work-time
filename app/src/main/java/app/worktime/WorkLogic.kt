@@ -139,7 +139,7 @@ object WorkLogic {
         else -> "%d ч %02d мин".format(min / 60, min % 60)
     }
 
-    fun formatShort(min: Int): String = formatLong(min).replace("мин", "м")
+    fun formatShort(min: Int): String = if (min < 60) formatLong(min) else formatLong(min).replace("мин", "м")
 
     /** Границы шкалы: обычно 7–19, но расширяем, если день выходит за них. Шаг подписей всегда целый. */
     fun axis(firstHour: Int?, lastHour: Int?): Pair<Int, Int> {

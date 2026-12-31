@@ -82,7 +82,7 @@ class WorkLogicTest {
     }
     @Test fun formats() {
         assertEquals("9 ч", WorkLogic.formatLong(540)); assertEquals("9 ч 08 мин", WorkLogic.formatLong(548))
-        assertEquals("33 ч 51 м", WorkLogic.formatShort(2031)); assertEquals("0 мин", WorkLogic.formatLong(0))
+        assertEquals("33 ч 51 м", WorkLogic.formatShort(2031)); assertEquals("0 мин", WorkLogic.formatLong(0)); assertEquals("0 мин", WorkLogic.formatShort(0))
     }
     @Test fun axis() {
         assertEquals(7 to 19, WorkLogic.axis(8, 18)); assertEquals(7 to 19, WorkLogic.axis(null, null))
