@@ -50,4 +50,4 @@ jobs:
           printf 'versionCode=%s versionName=%s\n\n' "${{ github.run_number }}" "$VN" > notes.md
           cat app/src/main/assets/changelog.txt >> notes.md
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/WorkTime.apk out/screens.zip --title "JobTime $VN" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create latest out/WorkTime.apk out/screens.zip --title "WorkTime $VN" --notes-file notes.md --target "$GITHUB_SHA"

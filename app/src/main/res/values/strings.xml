@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">JobTime</string>
+    <string name="app_name">WorkTime</string>
     <string name="settings">Настройки</string>
     <string name="back">Назад</string>
     <string name="close">Закрыть</string>
@@ -137,7 +137,7 @@
     <string name="day_away">Отсутствие: %1$s</string>
     <string name="news">Что нового</string>
     <string name="news_in">Что нового в версии %1$s</string>
-    <string name="news_done">JobTime обновлён до версии %1$s</string>
+    <string name="news_done">WorkTime обновлён до версии %1$s</string>
     <string name="news_go">Обновить</string>
     <string name="news_later">Позже</string>
 </resources>
